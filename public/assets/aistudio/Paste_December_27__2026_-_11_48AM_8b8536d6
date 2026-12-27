@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <title>AHMA — Catatan Keuangan Simpel</title>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Animasi lembut untuk sheet/modal dan tab */
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    .slide-up {
+      animation: slideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    /* Sembunyikan scrollbar di desktop container agar lebih rapi */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center min-h-screen">
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none w-[90%] max-w-[380px] flex flex-col gap-2"></div>
+
+  <!-- Mobile-First App Shell (Di desktop tampil elegan di tengah seperti aplikasi HP) -->
+  <div class="w-full max-w-md bg-slate-50 min-h-screen shadow-2xl shadow-slate-300/60 relative flex flex-col pb-24">
+
+    <!-- Top Header Minimalis -->
+    <header class="sticky top-0 z-20 bg-slate-50/90 backdrop-blur-md px-5 pt-5 pb-3 flex items-center justify-between border-b border-slate-200/60">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-extrabold text-sm shadow-md shadow-emerald-500/25">
+          A
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-slate-900 leading-none">AHMA</h1>
+          <p id="header-date" class="text-[11px] font-medium text-slate-500 mt-0.5"></p>
+        </div>
+      </div>
+      <span id="header-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/70">
+        Beranda
+      </span>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 px-4 pt-4 space-y-5">
+
+      <!-- ================================================================
+           TAB 1: BERANDA (UANG HARI INI)
+           ================================================================ -->
+      <section id="tab-home" class="space-y-5 fade-in">
+
+        <!-- Kartu Utama Saldo -->
+        <div class="rounded-3xl bg-gradient-to-br from-emerald-600 via-emerald-600 to-teal-700 p-6 text-white shadow-xl shadow-emerald-600/20 relative overflow-hidden">
+          <!-- Ornamen lembut -->
+          <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10 pointer-events-none"></div>
+          <div class="absolute -left-6 -bottom-10 w-28 h-28 rounded-full bg-teal-400/20 pointer-events-none"></div>
+
+          <p class="text-xs font-medium text-emerald-100 tracking-wide">Sisa Uang / Saldo Saat Ini</p>
+          <p id="home-balance" class="text-3xl font-extrabold tracking-tight mt-1.5">Rp 0</p>
+
+          <div class="grid grid-cols-2 gap-3 mt-5 pt-4 border-t border-white/15">
+            <div class="bg-white/10 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
+              <p class="text-[11px] text-emerald-100 flex items-center gap-1">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-300"></span> Masuk Hari Ini
+              </p>
+              <p id="home-today-in" class="text-sm font-bold mt-0.5">Rp 0</p>
+            </div>
+            <div class="bg-white/10 rounded-2xl px-3.5 py-2.5 backdrop-blur-sm">
+              <p class="text-[11px] text-emerald-100 flex items-center gap-1">
+                <span class="inline-block w-1.5 h-1.5 rounded-full bg-rose-300"></span> Keluar Hari Ini
+              </p>
+              <p id="home-today-out" class="text-sm font-bold mt-0.5">Rp 0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2 Tombol Besar (+ Masuk & - Keluar) -->
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="openTxModal('in')" class="group flex items-center justify-center gap-2 py-4 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.97] text-white font-bold text-sm shadow-lg shadow-emerald-600/20 transition-all">
+            <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-base leading-none">+</span>
+            <span>Masuk</span>
+          </button>
+          <button onclick="openTxModal('out')" class="group flex items-center justify-center gap-2 py-4 px-4 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-[0.97] text-white font-bold text-sm shadow-lg shadow-rose-500/20 transition-all">
+            <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-base leading-none">−</span>
+            <span>Keluar</span>
+          </button>
+        </div>
+
+        <!-- 3-5 Transaksi Terakhir -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70">
+          <div class="flex items-center justify-between mb-3 px-1">
+            <h2 class="text-sm font-bold text-slate-800">Transaksi Terakhir</h2>
+            <button onclick="switchTab('history')" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700">
+              Lihat Semua →
+            </button>
+          </div>
+          <div id="home-recent-list" class="space-y-2.5"></div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================
+           TAB 2: WISHLIST SANTAI
+           ================================================================ -->
+      <section id="tab-wishlist" class="hidden space-y-4 fade-in">
+
+        <div class="flex items-center justify-between bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">Wishlist Santai</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Kumpulkan sedikit demi sedikit tanpa stres</p>
+          </div>
+          <button onclick="openWishlistModal()" class="px-3.5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold shadow-md shadow-emerald-600/20 transition-all whitespace-nowrap">
+            + Tambah
+          </button>
+        </div>
+
+        <div id="wishlist-list" class="space-y-3"></div>
+
+      </section>
+
+      <!-- ================================================================
+           TAB 3: RIWAYAT & BACKUP
+           ================================================================ -->
+      <section id="tab-history" class="hidden space-y-4 fade-in">
+
+        <!-- Filter & Ringkasan Riwayat -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-800">Riwayat Transaksi</h2>
+            <div class="inline-flex p-1 rounded-xl bg-slate-100 text-xs font-semibold">
+              <button id="filter-today-btn" onclick="setHistoryFilter('today')" class="px-3 py-1 rounded-lg transition-all">Hari Ini</button>
+              <button id="filter-all-btn" onclick="setHistoryFilter('all')" class="px-3 py-1 rounded-lg transition-all">Semua</button>
+            </div>
+          </div>
+          <div id="history-list" class="space-y-2.5 max-h-[52vh] overflow-y-auto no-scrollbar"></div>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-800">Backup & Export Data</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Data disimpan di HP kamu (localStorage). Backup rutin biar aman.</p>
+          </div>
+          <div class="grid grid-cols-1 gap-2.5">
+            <button onclick="downloadBackupJSON()" class="w-full py-3 px-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/70 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+              <span>💾</span> Simpan Backup (JSON)
+            </button>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button onclick="exportCSV()" class="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors">
+                <span>📊</span> Export CSV
+              </button>
+              <label class="py-3 px-3 rounded-2xl bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200/70 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                <span>📂</span> Restore Backup
+                <input type="file" accept=".json" class="hidden" onchange="restoreBackupJSON(event)" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (3 Tab Mobile) -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-4 py-2.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <button data-nav="home" onclick="switchTab('home')" class="nav-tab flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+        <span class="text-[11px] font-bold">Beranda</span>
+      </button>
+      <button data-nav="wishlist" onclick="switchTab('wishlist')" class="nav-tab flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.5 4 8.2 4c1.9 0 3.3 1 3.8 2 0.5-1 1.9-2 3.8-2C19.5 4 22.5 7.5 21 11.5c-2 5-9 9.5-9 9.5z"/></svg>
+        <span class="text-[11px] font-bold">Wishlist</span>
+      </button>
+      <button data-nav="history" onclick="switchTab('history')" class="nav-tab flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl transition-all">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l2.5 2.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span class="text-[11px] font-bold">Riwayat</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ====================================================================
+       MODAL / BOTTOM SHEET: INPUT TRANSAKSI CEPAT (5 DETIK)
+       ==================================================================== -->
+  <div id="tx-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/45 backdrop-blur-[2px]">
+    <div class="w-full max-w-md bg-white rounded-t-3xl p-5 pb-7 shadow-2xl slide-up">
+      <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="tx-modal-title" class="text-base font-extrabold text-slate-900">Catat Pemasukan</h3>
+        <button onclick="closeModal('tx-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+
+      <form onsubmit="submitTx(event)" class="space-y-4">
+        <input type="hidden" id="tx-type" value="out" />
+
+        <!-- Nominal Rupiah dengan format titik otomatis -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Nominal (Rp)</label>
+          <div class="relative">
+            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-sm font-bold text-slate-400">Rp</span>
+            <input id="tx-amount" type="text" inputmode="numeric" required placeholder="0" oninput="formatAmountInput(this)"
+              class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <!-- Shortcut nominal cepat -->
+          <div class="flex gap-2 mt-2 overflow-x-auto no-scrollbar">
+            <button type="button" onclick="addQuickAmount(10000)" class="px-2.5 py-1 rounded-xl bg-slate-100 text-[11px] font-semibold text-slate-600 whitespace-nowrap">+10rb</button>
+            <button type="button" onclick="addQuickAmount(25000)" class="px-2.5 py-1 rounded-xl bg-slate-100 text-[11px] font-semibold text-slate-600 whitespace-nowrap">+25rb</button>
+            <button type="button" onclick="addQuickAmount(50000)" class="px-2.5 py-1 rounded-xl bg-slate-100 text-[11px] font-semibold text-slate-600 whitespace-nowrap">+50rb</button>
+            <button type="button" onclick="addQuickAmount(100000)" class="px-2.5 py-1 rounded-xl bg-slate-100 text-[11px] font-semibold text-slate-600 whitespace-nowrap">+100rb</button>
+          </div>
+        </div>
+
+        <!-- Pilih Kategori 1 Klik Ikon -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1.5">Pilih Kategori</label>
+          <div id="category-grid" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- Catatan Opsional -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Catatan (opsional)</label>
+          <input id="tx-note" type="text" placeholder="Contoh: Nasi ayam / Bensin"
+            class="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+
+        <button id="tx-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg transition-all">
+          Simpan Transaksi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: TAMBAH WISHLIST
+       ==================================================================== -->
+  <div id="wishlist-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/45 backdrop-blur-[2px]">
+    <div class="w-full max-w-md bg-white rounded-t-3xl p-5 pb-7 shadow-2xl slide-up">
+      <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-extrabold text-slate-900">Tambah Wishlist Baru</h3>
+        <button onclick="closeModal('wishlist-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <form onsubmit="submitWishlist(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Barang / Target</label>
+          <input id="wl-name" type="text" required placeholder="Contoh: Sepatu baru / Dana darurat"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Harga Target (Rp)</label>
+          <input id="wl-target" type="text" inputmode="numeric" required placeholder="500.000" oninput="formatAmountInput(this)"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-base font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Sudah Terkumpul (Rp, opsional)</label>
+          <input id="wl-saved" type="text" inputmode="numeric" placeholder="0" oninput="formatAmountInput(this)"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg transition-all">
+          Simpan Wishlist
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       MODAL: NABUNG KE WISHLIST
+       ==================================================================== -->
+  <div id="save-wl-modal" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/45 backdrop-blur-[2px]">
+    <div class="w-full max-w-md bg-white rounded-t-3xl p-5 pb-7 shadow-2xl slide-up">
+      <div class="w-10 h-1.5 bg-slate-200 rounded-full mx-auto mb-4"></div>
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="text-base font-extrabold text-slate-900">Nabung ke Wishlist</h3>
+        <button onclick="closeModal('save-wl-modal')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <p id="save-wl-title" class="text-xs font-semibold text-emerald-600 mb-4"></p>
+      <form onsubmit="submitSaveToWishlist(event)" class="space-y-4">
+        <input type="hidden" id="save-wl-id" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Nominal Tabungan (Rp)</label>
+          <input id="save-wl-amount" type="text" inputmode="numeric" required placeholder="25.000" oninput="formatAmountInput(this)"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-xl font-extrabold focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <label class="flex items-center gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200/80 cursor-pointer">
+          <input id="save-wl-record-tx" type="checkbox" checked class="w-4 h-4 accent-emerald-600 rounded" />
+          <span class="text-xs font-medium text-slate-700">Sekalian catat sebagai transaksi keluar (Tabungan)</span>
+        </label>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg transition-all">
+          + Tambah Tabungan
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA & KONSTANTA AHMA
+    // =========================================================================
+    const STORAGE_KEY = 'ahma_simple_data_v1';
+
+    const CATEGORIES = [
+      { id: 'Makan', icon: '🍽️' },
+      { id: 'Transport', icon: '🛵' },
+      { id: 'Kuliah', icon: '📚' },
+      { id: 'Jajan', icon: '☕' },
+      { id: 'Tabungan', icon: '🐷' },
+      { id: 'Lainnya', icon: '✨' }
+    ];
+
+    let selectedCategory = 'Makan';
+    let historyFilter = 'today';
+
+    function getTodayISO() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function getDefaultData() {
+      const today = getTodayISO();
+      return {
+        transactions: [
+          { id: 't1', type: 'in', amount: 1500000, category: 'Lainnya', note: 'Uang saku bulanan', date: today },
+          { id: 't2', type: 'out', amount: 25000, category: 'Makan', note: 'Makan siang', date: today },
+          { id: 't3', type: 'out', amount: 15000, category: 'Transport', note: 'Bensin motor', date: today }
+        ],
+        wishlists: [
+          { id: 'w1', name: 'Dana Darurat', target: 1000000, saved: 350000 },
+          { id: 'w2', name: 'Sepatu Kuliah Baru', target: 450000, saved: 150000 }
+        ]
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.transactions) && Array.isArray(parsed.wishlists)) {
+            return parsed;
+          }
+        }
+      } catch (e) { console.error(e); }
+      return getDefaultData();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // Format & Parse Rupiah
+    function formatRp(num) {
+      return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function parseDigits(str) {
+      return Number(String(str || '').replace(/\D/g, '')) || 0;
+    }
+
+    function formatAmountInput(input) {
+      const val = parseDigits(input.value);
+      input.value = val > 0 ? val.toLocaleString('id-ID') : '';
+    }
+
+    function addQuickAmount(add) {
+      const input = document.getElementById('tx-amount');
+      const current = parseDigits(input.value);
+      input.value = (current + add).toLocaleString('id-ID');
+    }
+
+    function getCategoryIcon(name) {
+      const found = CATEGORIES.find(c => c.id === name);
+      return found ? found.icon : '✨';
+    }
+
+    // =========================================================================
+    // TOAST NOTIFICATION
+    // =========================================================================
+    function showToast(msg, type = 'success') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const bg = type === 'error' ? 'bg-rose-600' : type === 'info' ? 'bg-slate-800' : 'bg-emerald-600';
+      el.className = `${bg} text-white text-xs font-semibold px-4 py-2.5 rounded-2xl shadow-lg text-center transition-all duration-300`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 2200);
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB & MODAL
+    // =========================================================================
+    function switchTab(tab) {
+      ['home', 'wishlist', 'history'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      const labels = { home: 'Beranda', wishlist: 'Wishlist', history: 'Riwayat' };
+      document.getElementById('header-badge').textContent = labels[tab] || 'Beranda';
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = `nav-tab flex flex-col items-center gap-1 px-5 py-1.5 rounded-2xl transition-all ${
+          active ? 'text-emerald-600 bg-emerald-50' : 'text-slate-400 hover:text-slate-600'
+        }`;
+      });
+      renderAll();
+    }
+
+    function openModal(id) {
+      const m = document.getElementById(id);
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Tutup modal saat klik area luar (backdrop)
+    ['tx-modal', 'wishlist-modal', 'save-wl-modal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    // =========================================================================
+    // TRANSAKSI CEPAT
+    // =========================================================================
+    function renderCategoryGrid() {
+      const grid = document.getElementById('category-grid');
+      grid.innerHTML = CATEGORIES.map(cat => {
+        const active = selectedCategory === cat.id;
+        return `
+          <button type="button" onclick="selectCategory('${cat.id}')"
+            class="flex flex-col items-center justify-center gap-1 py-2.5 px-2 rounded-2xl border text-xs font-semibold transition-all ${
+              active
+                ? 'bg-emerald-50 border-emerald-500 text-emerald-700 ring-1 ring-emerald-500'
+                : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+            }">
+            <span class="text-lg leading-none">${cat.icon}</span>
+            <span>${cat.id}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(catId) {
+      selectedCategory = catId;
+      renderCategoryGrid();
+    }
+
+    function openTxModal(type) {
+      document.getElementById('tx-type').value = type;
+      document.getElementById('tx-amount').value = '';
+      document.getElementById('tx-note').value = '';
+      selectedCategory = type === 'in' ? 'Lainnya' : 'Makan';
+      renderCategoryGrid();
+
+      const title = document.getElementById('tx-modal-title');
+      const btn = document.getElementById('tx-submit-btn');
+      if (type === 'in') {
+        title.textContent = 'Catat Uang Masuk';
+        btn.textContent = 'Simpan Pemasukan';
+        btn.className = 'w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-bold text-sm shadow-lg transition-all';
+      } else {
+        title.textContent = 'Catat Uang Keluar';
+        btn.textContent = 'Simpan Pengeluaran';
+        btn.className = 'w-full py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 active:scale-[0.98] text-white font-bold text-sm shadow-lg transition-all';
+      }
+
+      openModal('tx-modal');
+      setTimeout(() => document.getElementById('tx-amount').focus(), 200);
+    }
+
+    function submitTx(e) {
+      e.preventDefault();
+      const type = document.getElementById('tx-type').value;
+      const amount = parseDigits(document.getElementById('tx-amount').value);
+      const note = document.getElementById('tx-note').value.trim();
+
+      if (amount <= 0) {
+        showToast('Masukkan nominal yang valid', 'error');
+        return;
+      }
+
+      state.transactions.unshift({
+        id: 't_' + Date.now(),
+        type,
+        amount,
+        category: selectedCategory,
+        note: note || selectedCategory,
+        date: getTodayISO()
+      });
+      saveState();
+      closeModal('tx-modal');
+      renderAll();
+      showToast(type === 'in' ? 'Uang masuk dicatat!' : 'Pengeluaran dicatat!');
+    }
+
+    function deleteTx(id) {
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      renderAll();
+      showToast('Transaksi dihapus', 'info');
+    }
+
+    // =========================================================================
+    // WISHLIST SANTAI
+    // =========================================================================
+    function openWishlistModal() {
+      document.getElementById('wl-name').value = '';
+      document.getElementById('wl-target').value = '';
+      document.getElementById('wl-saved').value = '';
+      openModal('wishlist-modal');
+      setTimeout(() => document.getElementById('wl-name').focus(), 200);
+    }
+
+    function submitWishlist(e) {
+      e.preventDefault();
+      const name = document.getElementById('wl-name').value.trim();
+      const target = parseDigits(document.getElementById('wl-target').value);
+      const saved = parseDigits(document.getElementById('wl-saved').value);
+
+      if (!name || target <= 0) {
+        showToast('Isi nama dan harga target', 'error');
+        return;
+      }
+
+      state.wishlists.unshift({
+        id: 'w_' + Date.now(),
+        name,
+        target,
+        saved
+      });
+      saveState();
+      closeModal('wishlist-modal');
+      renderAll();
+      showToast('Wishlist ditambahkan!');
+    }
+
+    function openSaveWlModal(id) {
+      const item = state.wishlists.find(w => w.id === id);
+      if (!item) return;
+      document.getElementById('save-wl-id').value = id;
+      document.getElementById('save-wl-title').textContent = `Target: ${item.name} (${formatRp(item.saved)} / ${formatRp(item.target)})`;
+      document.getElementById('save-wl-amount').value = '';
+      openModal('save-wl-modal');
+      setTimeout(() => document.getElementById('save-wl-amount').focus(), 200);
+    }
+
+    function submitSaveToWishlist(e) {
+      e.preventDefault();
+      const id = document.getElementById('save-wl-id').value;
+      const amount = parseDigits(document.getElementById('save-wl-amount').value);
+      const recordTx = document.getElementById('save-wl-record-tx').checked;
+
+      if (amount <= 0) {
+        showToast('Masukkan nominal tabungan', 'error');
+        return;
+      }
+
+      const item = state.wishlists.find(w => w.id === id);
+      if (!item) return;
+      item.saved += amount;
+
+      if (recordTx) {
+        state.transactions.unshift({
+          id: 't_' + Date.now(),
+          type: 'out',
+          amount,
+          category: 'Tabungan',
+          note: `Nabung: ${item.name}`,
+          date: getTodayISO()
+        });
+      }
+
+      saveState();
+      closeModal('save-wl-modal');
+      renderAll();
+      showToast(`+${formatRp(amount)} masuk ke ${item.name}!`);
+    }
+
+    function deleteWishlist(id) {
+      state.wishlists = state.wishlists.filter(w => w.id !== id);
+      saveState();
+      renderAll();
+      showToast('Wishlist dihapus', 'info');
+    }
+
+    // =========================================================================
+    // FILTER RIWAYAT & RENDER
+    // =========================================================================
+    function setHistoryFilter(mode) {
+      historyFilter = mode;
+      renderHistory();
+    }
+
+    function createTxItemHTML(tx, allowDelete = false) {
+      const isIn = tx.type === 'in';
+      return `
+        <div class="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-slate-100/70 transition-colors">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-white border border-slate-200/70 flex items-center justify-center text-lg shrink-0 shadow-xs">
+              ${getCategoryIcon(tx.category)}
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${tx.note || tx.category}</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">${tx.category} • ${tx.date}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold ${isIn ? 'text-emerald-600' : 'text-rose-500'}">
+              ${isIn ? '+' : '−'}${formatRp(tx.amount)}
+            </span>
+            ${allowDelete ? `
+              <button onclick="deleteTx('${tx.id}')" title="Hapus" class="w-7 h-7 rounded-xl bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 flex items-center justify-center text-xs transition-colors">
+                ✕
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const today = getTodayISO();
+      let balance = 0, todayIn = 0, todayOut = 0;
+
+      state.transactions.forEach(t => {
+        const amt = Number(t.amount) || 0;
+        if (t.type === 'in') {
+          balance += amt;
+          if (t.date === today) todayIn += amt;
+        } else {
+          balance -= amt;
+          if (t.date === today) todayOut += amt;
+        }
+      });
+
+      document.getElementById('home-balance').textContent = formatRp(balance);
+      document.getElementById('home-today-in').textContent = formatRp(todayIn);
+      document.getElementById('home-today-out').textContent = formatRp(todayOut);
+
+      const recent = state.transactions.slice(0, 5);
+      const list = document.getElementById('home-recent-list');
+      if (recent.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">Belum ada transaksi. Yuk mulai catat!</p>`;
+      } else {
+        list.innerHTML = recent.map(t => createTxItemHTML(t, false)).join('');
+      }
+    }
+
+    function renderWishlist() {
+      const list = document.getElementById('wishlist-list');
+      if (state.wishlists.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200/70 text-slate-400">
+            <p class="text-2xl mb-1">🎯</p>
+            <p class="text-xs font-medium">Belum ada wishlist. Tambah target pertamamu!</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = state.wishlists.map(w => {
+        const pct = Math.min(100, Math.round((w.saved / w.target) * 100));
+        const done = pct >= 100;
+        return `
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/70 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-slate-800 truncate">${w.name}</h3>
+                  ${done ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 shrink-0">Tercapai! 🎉</span>` : ''}
+                </div>
+                <p class="text-[11px] text-slate-500 mt-0.5">
+                  Terkumpul <strong class="text-emerald-600">${formatRp(w.saved)}</strong> dari ${formatRp(w.target)}
+                </p>
+              </div>
+              <button onclick="deleteWishlist('${w.id}')" title="Hapus" class="w-7 h-7 rounded-xl bg-slate-50 text-slate-400 hover:text-rose-500 hover:bg-rose-50 flex items-center justify-center text-xs transition-colors shrink-0">
+                ✕
+              </button>
+            </div>
+
+            <div class="space-y-1">
+              <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-gradient-to-r from-emerald-500 to-teal-500'} transition-all duration-500" style="width:${pct}%"></div>
+              </div>
+              <div class="flex justify-between text-[11px] font-semibold">
+                <span class="text-slate-400">${done ? 'Target terpenuhi' : 'Kurang ' + formatRp(Math.max(0, w.target - w.saved))}</span>
+                <span class="${done ? 'text-emerald-600' : 'text-teal-600'}">${pct}%</span>
+              </div>
+            </div>
+
+            <button onclick="openSaveWlModal('${w.id}')" class="w-full py-2.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 active:scale-[0.98] text-emerald-700 text-xs font-bold transition-all">
+              + Nabung ke Sini
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHistory() {
+      const today = getTodayISO();
+      const btnToday = document.getElementById('filter-today-btn');
+      const btnAll = document.getElementById('filter-all-btn');
+
+      btnToday.className = `px-3 py-1 rounded-lg transition-all ${historyFilter === 'today' ? 'bg-white text-emerald-600 shadow-xs' : 'text-slate-500'}`;
+      btnAll.className = `px-3 py-1 rounded-lg transition-all ${historyFilter === 'all' ? 'bg-white text-emerald-600 shadow-xs' : 'text-slate-500'}`;
+
+      const items = historyFilter === 'today'
+        ? state.transactions.filter(t => t.date === today)
+        : state.transactions;
+
+      const list = document.getElementById('history-list');
+      if (items.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Tidak ada transaksi ${historyFilter === 'today' ? 'hari ini' : ''}.</p>`;
+      } else {
+        list.innerHTML = items.map(t => createTxItemHTML(t, true)).join('');
+      }
+    }
+
+    function renderAll() {
+      renderHome();
+      renderWishlist();
+      renderHistory();
+    }
+
+    // =========================================================================
+    // BACKUP JSON, RESTORE & EXPORT CSV
+    // =========================================================================
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadBackupJSON() {
+      downloadFile(JSON.stringify(state, null, 2), `ahma-backup-${getTodayISO()}.json`, 'application/json');
+      showToast('Backup JSON berhasil diunduh!');
+    }
+
+    function exportCSV() {
+      const header = ['Tanggal', 'Jenis', 'Kategori', 'Nominal', 'Catatan'];
+      const rows = state.transactions.map(t => [
+        t.date,
+        t.type === 'in' ? 'Masuk' : 'Keluar',
+        `"${t.category}"`,
+        t.amount,
+        `"${(t.note || '').replace(/"/g, '""')}"`
+      ]);
+      const csv = [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+      downloadFile(csv, `ahma-riwayat-${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+      showToast('File CSV berhasil diunduh!');
+    }
+
+    function restoreBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed.transactions) && Array.isArray(parsed.wishlists)) {
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('Backup berhasil dipulihkan!');
+          } else {
+            showToast('Format file backup tidak cocok', 'error');
+          }
+        } catch {
+          showToast('Gagal membaca file JSON', 'error');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('header-date').textContent = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+      });
+      switchTab('home');
+    });
+  </script>
+</body>
+</html>

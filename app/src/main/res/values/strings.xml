@@ -1,0 +1,216 @@
+<resources>
+    <string name="app_name">AHMA</string>
+    <string name="brand_title">AHMA</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_wishlist">Wishlist</string>
+    <string name="nav_history">Riwayat</string>
+
+    <!-- Home -->
+    <string name="balance_label">Sisa Uang / Saldo Saat Ini</string>
+    <string name="today_in_label">Masuk Hari Ini</string>
+    <string name="today_out_label">Keluar Hari Ini</string>
+    <string name="action_income">Masuk</string>
+    <string name="action_expense">Keluar</string>
+    <string name="recent_transactions_title">Transaksi Terakhir</string>
+    <string name="see_all">Lihat Semua →</string>
+    <string name="empty_transactions_home">Belum ada transaksi. Yuk mulai catat!</string>
+    <string name="home_bento_wishlist_title">Progres Wishlist</string>
+    <string name="home_bento_wishlist_empty">Tambah target</string>
+
+    <!-- Wallets -->
+    <string name="wallets_title">Dompet</string>
+    <string name="wallets_manage">Kelola</string>
+    <string name="wallets_sheet_title">Kelola Dompet</string>
+    <string name="wallets_add_label">Tambah Dompet Baru</string>
+    <string name="wallets_name_placeholder">Contoh: GoPay / BCA / Tabungan</string>
+    <string name="wallets_add_btn">Tambah Dompet</string>
+    <string name="tx_wallet_label">Dompet</string>
+    <string name="wallets_min_error">Minimal harus ada 1 dompet</string>
+    <string name="wallets_name_error">Isi nama dompet dulu</string>
+
+    <!-- Budget -->
+    <string name="budget_card_title">Batas Budget</string>
+    <string name="budget_setup_hint">Atur batas harian atau bulanan</string>
+    <string name="budget_daily_label">Harian</string>
+    <string name="budget_monthly_label">Bulanan</string>
+    <string name="budget_safe">Aman</string>
+    <string name="budget_warning">Hampir batas</string>
+    <string name="budget_over">Melebihi budget</string>
+    <string name="budget_sheet_title">Atur Batas Budget</string>
+    <string name="budget_enable_label">Aktifkan batas pengeluaran</string>
+    <string name="budget_period_label">Periode Budget</string>
+    <string name="budget_limit_label">Nominal Batas (Rp)</string>
+    <string name="budget_save_btn">Simpan Budget</string>
+    <string name="budget_saved_toast">Batas budget disimpan!</string>
+
+    <!-- Wishlist -->
+    <string name="wishlist_title">Wishlist Santai</string>
+    <string name="wishlist_subtitle">Kumpulkan sedikit demi sedikit tanpa stres</string>
+    <string name="action_add_wishlist">+ Tambah</string>
+    <string name="empty_wishlist">Belum ada wishlist. Tambah target pertamamu!</string>
+    <string name="wishlist_achieved">Tercapai! 🎉</string>
+    <string name="wishlist_target_met">Target terpenuhi</string>
+    <string name="action_save_to_wishlist">+ Nabung ke Sini</string>
+    <string name="wishlist_collected_prefix">Terkumpul </string>
+    <string name="wishlist_of"> dari </string>
+    <string name="wishlist_remaining_prefix">Kurang </string>
+    <string name="wishlist_bento_saved">Total Terkumpul</string>
+    <string name="wishlist_bento_targets">Target Tercapai</string>
+    <string name="wl_priority_label">Prioritas</string>
+    <string name="wl_priority_high">Utama</string>
+    <string name="wl_priority_medium">Sedang</string>
+    <string name="wl_priority_low">Santai</string>
+    <string name="wl_deadline_label">Tenggat Target (opsional)</string>
+    <string name="wl_deadline_pick">Pilih tanggal</string>
+    <string name="wl_deadline_clear">Hapus</string>
+    <string name="wl_deadline_today">Tenggat hari ini</string>
+    <string name="wl_deadline_overdue">Lewat tenggat</string>
+    <string name="wl_edit_hint">Ketuk kartu untuk mengedit</string>
+
+    <!-- History & Insights & Backup -->
+    <string name="history_title">Riwayat Transaksi</string>
+    <string name="filter_today">Hari Ini</string>
+    <string name="filter_month">Bulan</string>
+    <string name="filter_all">Semua</string>
+    <string name="search_placeholder">Cari catatan, kategori, dompet…</string>
+    <string name="empty_history_today">Tidak ada transaksi hari ini.</string>
+    <string name="empty_history_month">Tidak ada transaksi di bulan ini.</string>
+    <string name="empty_history_all">Belum ada transaksi tercatat.</string>
+    <string name="empty_history_search">Tidak ditemukan hasil untuk pencarian ini.</string>
+    <string name="history_bento_in">Total Masuk</string>
+    <string name="history_bento_out">Total Keluar</string>
+    <string name="insights_title">Insight Pengeluaran</string>
+    <string name="insights_empty">Catat pengeluaran untuk melihat grafik kategori.</string>
+    <string name="insights_total_label">Total</string>
+
+    <string name="reminder_title">Pengingat Harian</string>
+    <string name="reminder_subtitle">Ingatkan untuk mencatat uang setiap hari</string>
+    <string name="reminder_time_label">Jam pengingat</string>
+    <string name="reminder_permission_denied">Izin notifikasi diperlukan untuk pengingat</string>
+    <string name="reminder_channel_name">Pengingat Catat Harian</string>
+    <string name="reminder_channel_desc">Notifikasi harian untuk mengingatkan mencatat pemasukan dan pengeluaran di AHMA</string>
+    <string name="reminder_notif_title">Waktunya catat keuangan hari ini</string>
+    <string name="reminder_notif_body">Buka AHMA sebentar untuk catat pemasukan &amp; pengeluaranmu.</string>
+
+    <string name="backup_title">Backup &amp; Export Data</string>
+    <string name="backup_subtitle">Data disimpan lokal di HP kamu. Backup rutin biar aman.</string>
+    <string name="action_backup_json">Simpan Backup (JSON)</string>
+    <string name="action_export_csv">Export CSV</string>
+    <string name="action_restore_json">Restore Backup</string>
+
+    <!-- Modals -->
+    <string name="tx_modal_title_in">Catat Uang Masuk</string>
+    <string name="tx_modal_title_out">Catat Uang Keluar</string>
+    <string name="tx_modal_title_edit">Edit Transaksi</string>
+    <string name="tx_amount_label">Nominal (Rp)</string>
+    <string name="tx_category_label">Pilih Kategori</string>
+    <string name="tx_note_label">Catatan (opsional)</string>
+    <string name="tx_note_placeholder">Contoh: Nasi ayam / Bensin</string>
+    <string name="tx_submit_in">Simpan Pemasukan</string>
+    <string name="tx_submit_out">Simpan Pengeluaran</string>
+    <string name="tx_submit_edit">Simpan Perubahan</string>
+    <string name="tx_delete_btn">Hapus</string>
+
+    <string name="wl_modal_title">Tambah Wishlist Baru</string>
+    <string name="wl_modal_title_edit">Edit Wishlist</string>
+    <string name="wl_name_label">Nama Barang / Target</string>
+    <string name="wl_name_placeholder">Contoh: Sepatu baru / Dana darurat</string>
+    <string name="wl_target_label">Harga Target (Rp)</string>
+    <string name="wl_saved_label">Sudah Terkumpul (Rp, opsional)</string>
+    <string name="wl_submit">Simpan Wishlist</string>
+    <string name="wl_submit_edit">Simpan Perubahan</string>
+
+    <string name="save_wl_modal_title">Nabung ke Wishlist</string>
+    <string name="save_wl_amount_label">Nominal Tabungan (Rp)</string>
+    <string name="save_wl_record_tx">Sekalian catat sebagai transaksi keluar (Tabungan)</string>
+    <string name="save_wl_submit">+ Tambah Tabungan</string>
+
+    <!-- Toasts / Messages -->
+    <string name="toast_invalid_amount">Masukkan nominal yang valid</string>
+    <string name="toast_tx_in_saved">Uang masuk dicatat!</string>
+    <string name="toast_tx_out_saved">Pengeluaran dicatat!</string>
+    <string name="toast_tx_updated">Transaksi diperbarui!</string>
+    <string name="toast_tx_deleted">Transaksi dihapus</string>
+    <string name="toast_wl_invalid">Isi nama dan harga target</string>
+    <string name="toast_wl_added">Wishlist ditambahkan!</string>
+    <string name="toast_wl_updated">Wishlist diperbarui!</string>
+    <string name="toast_wl_deleted">Wishlist dihapus</string>
+    <string name="toast_wl_achieved_fmt">Target %1$s tercapai 100%!</string>
+    <string name="toast_save_wl_invalid">Masukkan nominal tabungan</string>
+    <string name="toast_backup_saved">Backup JSON berhasil disimpan!</string>
+    <string name="toast_backup_failed">Gagal menyimpan file backup</string>
+    <string name="toast_csv_saved">File CSV berhasil disimpan!</string>
+    <string name="toast_csv_failed">Gagal menyimpan file CSV</string>
+    <string name="toast_restore_success">Backup berhasil dipulihkan!</string>
+    <string name="toast_restore_format_error">Format file backup tidak cocok</string>
+    <string name="toast_restore_read_error">Gagal membaca file JSON</string>
+
+    <!-- Accessibility -->
+    <string name="cd_delete_transaction">Hapus transaksi</string>
+    <string name="cd_delete_wishlist">Hapus wishlist</string>
+    <string name="cd_delete_wallet">Hapus dompet</string>
+    <string name="cd_close_sheet">Tutup</string>
+    <string name="cd_app_logo">Logo AHMA</string>
+    <string name="cd_backup_json">Simpan backup JSON</string>
+    <string name="cd_export_csv">Export ke CSV</string>
+    <string name="cd_restore_backup">Pulihkan backup JSON</string>
+    <string name="cd_category_icon">Ikon kategori</string>
+    <string name="cd_undo">Urungkan</string>
+    <string name="cd_switch_to_dark">Ganti ke mode gelap</string>
+    <string name="cd_switch_to_light">Ganti ke mode terang</string>
+    <string name="cd_prev_month">Bulan sebelumnya</string>
+    <string name="cd_next_month">Bulan berikutnya</string>
+    <string name="cd_clear_search">Hapus pencarian</string>
+    <string name="cd_theme_picker">Pilih tema</string>
+    <string name="cd_lock_security">Keamanan &amp; kunci</string>
+    <string name="cd_toggle_password">Tampilkan atau sembunyikan password</string>
+
+    <!-- User Profile & Themes -->
+    <string name="owner_name">Ahmad Habibie</string>
+    <string name="owner_greeting">Hai, Ahmad Habibie</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_batik">Batik Emerald</string>
+
+    <!-- Security / Lock Screen -->
+    <string name="lock_title">AHMA Terkunci</string>
+    <string name="lock_subtitle">Masukkan password lokal untuk melanjutkan, Ahmad Habibie.</string>
+    <string name="lock_password_label">Password</string>
+    <string name="lock_unlock_btn">Buka Kunci</string>
+    <string name="lock_wrong_password">Password salah, coba lagi.</string>
+    <string name="lock_reset_btn">Reset Password</string>
+    <string name="lock_reset_confirm_title">Reset Password Lokal?</string>
+    <string name="lock_reset_confirm_body">Kunci password akan dinonaktifkan. Semua catatan keuangan dan wishlist kamu tetap aman di perangkat ini.</string>
+    <string name="lock_reset_confirm_ok">Ya, Reset</string>
+    <string name="lock_reset_confirm_cancel">Batal</string>
+    <string name="security_card_title">Keamanan &amp; Kunci Password</string>
+    <string name="security_card_desc_on">Aktif • Dilindungi hash SHA-256 lokal</string>
+    <string name="security_card_desc_off">Nonaktif • Ketuk untuk membuat password lokal</string>
+    <string name="security_sheet_title">Keamanan Aplikasi</string>
+    <string name="security_new_pw">Password Baru (min. 4 karakter)</string>
+    <string name="security_old_pw">Password Lama</string>
+    <string name="security_confirm_pw">Ulangi Password Baru</string>
+    <string name="security_autolock_label">Kunci otomatis saat aplikasi ditinggal</string>
+    <string name="security_set_btn">Aktifkan Password</string>
+    <string name="security_change_btn">Ganti Password</string>
+    <string name="security_lock_now">Kunci Sekarang</string>
+    <string name="security_err_short">Password minimal 4 karakter</string>
+    <string name="security_err_mismatch">Konfirmasi password tidak cocok</string>
+    <string name="security_err_old_wrong">Password lama salah</string>
+    <string name="security_saved_toast">Password lokal berhasil disimpan!</string>
+    <string name="security_reset_toast">Password lokal direset</string>
+
+    <!-- Anti-bosen: Streak & Reksa Dana / Tabungan -->
+    <string name="streak_title">Streak Harian</string>
+    <string name="streak_logged_today">Mantap! Hari ini sudah dicatat</string>
+    <string name="streak_remind_today">Catat 1x hari ini biar lanjut!</string>
+    <string name="streak_start_hint">Mulai catat hari ini</string>
+    <string name="savings_title">Kantong Tabungan / Reksa Dana</string>
+    <string name="savings_quick_label">Setor cepat</string>
+    <string name="savings_edit_btn">Ubah Target</string>
+    <string name="savings_sheet_title">Atur Target Tabungan</string>
+    <string name="savings_name_label">Nama Instrumen / Target</string>
+    <string name="savings_target_label">Target Dana (Rp)</string>
+    <string name="savings_balance_label">Saldo Saat Ini (Rp)</string>
+    <string name="savings_save_btn">Simpan Target</string>
+</resources>
